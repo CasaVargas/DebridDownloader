@@ -49,9 +49,19 @@ A free, open-source desktop downloader for [Real-Debrid](https://real-debrid.com
 | macOS (Apple Silicon, macOS 11+) | `.dmg` |
 | Windows 10+ (x64 and ARM64) | `.exe` installer |
 | Linux (x64 and ARM64) | `.deb`, `.AppImage`, `.rpm` |
+| Linux, Flatpak (x64 and ARM64) | see [Flatpak](#flatpak) |
 | Docker and Unraid (amd64 and arm64) | `ghcr.io/casavargas/debriddownloader`, see [Docker](#docker-headless-server) |
 
 Get them from the [website](https://casavargas.app/DebridDownloader/#download) or the [latest release](https://github.com/CasaVargas/DebridDownloader/releases/latest). You'll need a Real-Debrid, TorBox, Premiumize, or AllDebrid account.
+
+### Flatpak
+
+```sh
+flatpak install --user https://casavargas.app/DebridDownloader/flatpak/DebridDownloader.flatpakref
+flatpak run app.casavargas.DebridDownloader
+```
+
+This installs from our own signed repository and sets it up as a remote, so `flatpak update` and your software center keep the app current. Runtimes come from Flathub, which is added for you if it is missing. The `.flatpak` files on the [latest release](https://github.com/CasaVargas/DebridDownloader/releases/latest) do the same for an offline install.
 
 ## Getting started
 
