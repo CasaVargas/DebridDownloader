@@ -2,6 +2,7 @@ import { useState, useEffect, type ReactNode } from "react";
 import { useAuth } from "../hooks/useAuth";
 import { useDownloadTasks } from "../hooks/useDownloadTasks";
 import { getActiveProvider } from "../api/providers";
+import { isFlatpak } from "../api/platform";
 import { check } from "@tauri-apps/plugin-updater";
 import { providerName } from "../lib/providers";
 import { isActiveStatus } from "../lib/downloadStatus";
@@ -41,11 +42,15 @@ export default function Sidebar({
     getActiveProvider().then(setProviderId).catch(() => {});
   }, []);
 
-  // Check for updates on mount
+  // Check for updates on mount, except in a Flatpak build (Flathub delivers its updates)
   useEffect(() => {
-    check().then((update) => {
-      if (update) setUpdateAvailable(update.version);
-    }).catch(() => {});
+    isFlatpak()
+      .catch(() => false)
+      .then((flatpak) => (flatpak ? null : check()))
+      .then((update) => {
+        if (update) setUpdateAvailable(update.version);
+      })
+      .catch(() => {});
   }, []);
 
   const premiumDays = user?.expiration
