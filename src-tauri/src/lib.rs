@@ -46,7 +46,7 @@ pub fn run() {
     let _ = fix_path_env::fix();
     env_logger::init();
 
-    tauri::Builder::default()
+    let builder = tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
@@ -56,8 +56,14 @@ pub fn run() {
                 .app_name("DebridDownloader")
                 .build(),
         )
-        .plugin(tauri_plugin_deep_link::init())
-        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_deep_link::init());
+    // Flathub delivers updates to a Flatpak install, so the self-updater stays out of it.
+    let builder = if commands::platform::running_in_flatpak() {
+        builder
+    } else {
+        builder.plugin(tauri_plugin_updater::Builder::new().build())
+    };
+    builder
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
@@ -336,6 +342,8 @@ pub fn run() {
             // Backup
             commands::backup::export_settings,
             commands::backup::import_settings,
+            // Platform
+            commands::platform::is_flatpak,
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application")

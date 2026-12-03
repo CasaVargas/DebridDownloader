@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { getVersion } from "@tauri-apps/api/app";
 import { check } from "@tauri-apps/plugin-updater";
 import { relaunch } from "@tauri-apps/plugin-process";
+import { isFlatpak } from "../../api/platform";
 import { Button, SettingsGroup, SettingsRow, Spinner, Toggle } from "../../components/ui";
 
 type UpdateStatus =
@@ -201,12 +202,16 @@ export default function BackupSettings() {
   const [version, setVersion] = useState("");
   const [changelogExpanded, setChangelogExpanded] = useState(false);
   const [includeCredentials, setIncludeCredentials] = useState(false);
+  // null until known; a Flatpak build gets its updates from Flathub, never from `check()`.
+  const [flatpak, setFlatpak] = useState<boolean | null>(null);
 
   useEffect(() => {
     getVersion().then(setVersion).catch(() => {});
+    isFlatpak().catch(() => false).then(setFlatpak);
   }, []);
 
   const handleCheckForUpdates = async () => {
+    if (flatpak !== false) return;
     setStatus({ state: "checking" });
     try {
       const update = await check();
@@ -283,9 +288,10 @@ export default function BackupSettings() {
   };
 
   const updateControl = () => {
+    if (flatpak) return <span className="text-sm text-fg-muted">Updates are delivered through Flathub</span>;
     switch (status.state) {
       case "idle":
-        return <Button size="sm" onClick={handleCheckForUpdates}>Check for Updates</Button>;
+        return <Button size="sm" disabled={flatpak === null} onClick={handleCheckForUpdates}>Check for Updates</Button>;
       case "checking":
         return <span className="flex items-center gap-2 text-sm text-fg-muted"><Spinner size="sm" /> Checking for updates...</span>;
       case "up-to-date":

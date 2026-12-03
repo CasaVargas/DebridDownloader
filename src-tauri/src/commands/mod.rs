@@ -5,6 +5,7 @@ pub mod extractor;
 pub mod downloads;
 pub mod magnet;
 pub mod media_servers;
+pub mod platform;
 pub mod rclone;
 pub mod search;
 pub mod settings;
