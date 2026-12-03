@@ -33,6 +33,12 @@ describe("Flatpak manifest finish-args", () => {
     expect(args).toContain("--talk-name=org.freedesktop.secrets");
   });
 
+  it("may own the D-Bus name tauri-plugin-single-instance registers", () => {
+    // The plugin owns `<Tauri identifier>.SingleInstance`, which is not under the Flatpak app id.
+    const conf = JSON.parse(read(resolve(root, "src-tauri/tauri.conf.json")));
+    expect(args).toContain(`--own-name=${conf.identifier}.SingleInstance`);
+  });
+
   it("never grants host or home filesystem access", () => {
     expect(args.length).toBeGreaterThan(0);
     expect(args.filter((a) => /^--filesystem=(host|home)\b/.test(a))).toEqual([]);
@@ -46,11 +52,15 @@ describe("Flatpak manifest build", () => {
     expect(manifest).toMatch(/^command: debriddownloader$/m);
   });
 
-  it("uses the GNOME runtime with the rust-stable and node20 SDK extensions", () => {
+  it("builds the stable branch the published .flatpakref points at", () => {
+    expect(manifest).toMatch(/^default-branch: stable$/m);
+  });
+
+  it("uses the GNOME runtime with the rust-stable and node24 SDK extensions", () => {
     expect(manifest).toMatch(/^runtime: org\.gnome\.Platform$/m);
     expect(manifest).toMatch(/^sdk: org\.gnome\.Sdk$/m);
     expect(manifest).toMatch(/^\s+- org\.freedesktop\.Sdk\.Extension\.rust-stable$/m);
-    expect(manifest).toMatch(/^\s+- org\.freedesktop\.Sdk\.Extension\.node20$/m);
+    expect(manifest).toMatch(/^\s+- org\.freedesktop\.Sdk\.Extension\.node24$/m);
   });
 
   it("builds from the generated offline cargo and npm sources", () => {
