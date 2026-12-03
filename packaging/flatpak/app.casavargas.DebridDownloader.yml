@@ -6,17 +6,21 @@
 #   flatpak-builder --force-clean --user --install-deps-from=flathub --download-only build-dir app.casavargas.DebridDownloader.yml
 #   flatpak-builder --force-clean --user --disable-download --install build-dir app.casavargas.DebridDownloader.yml
 #   flatpak run app.casavargas.DebridDownloader
-# The Flatpak app id is app.casavargas.DebridDownloader (a domain Flathub can verify). The Tauri
-# `identifier` in src-tauri/tauri.conf.json stays com.jonathan.debriddownloader: it keys data paths,
-# and the keyring service name is a separate fixed string, so neither changes. Updates come from the
-# Flatpak remote; the built-in updater is off when FLATPAK_ID is set (src-tauri/src/commands/platform.rs).
+# The Flatpak app id is app.casavargas.DebridDownloader. The Tauri `identifier` in
+# src-tauri/tauri.conf.json stays com.jonathan.debriddownloader: it keys data paths, and the keyring
+# service name is a separate fixed string, so neither changes.
+# Releases are published to our own signed repo at https://casavargas.app/DebridDownloader/flatpak/
+# by .github/workflows/flatpak.yml, and `flatpak update` delivers them; the built-in updater is off
+# when FLATPAK_ID is set (src-tauri/src/commands/platform.rs).
 id: app.casavargas.DebridDownloader
+# The branch the published repo and its .flatpakref use.
+default-branch: stable
 runtime: org.gnome.Platform
-runtime-version: '49'
+runtime-version: '51'
 sdk: org.gnome.Sdk
 sdk-extensions:
   - org.freedesktop.Sdk.Extension.rust-stable
-  - org.freedesktop.Sdk.Extension.node20
+  - org.freedesktop.Sdk.Extension.node24
 command: debriddownloader
 finish-args:
   - --socket=wayland
@@ -32,6 +36,10 @@ finish-args:
   # Tray icon and download notifications.
   - --talk-name=org.kde.StatusNotifierWatcher
   - --talk-name=org.freedesktop.Notifications
+  # tauri-plugin-single-instance owns <Tauri identifier>.SingleInstance, which is outside the app id
+  # the sandbox lets us own by default. Without it a second launch (a clicked magnet link) cannot
+  # hand its URI to the running window.
+  - --own-name=com.jonathan.debriddownloader.SingleInstance
 modules:
   # Tauri's tray icon loads libayatana-appindicator at runtime.
   - shared-modules/libayatana-appindicator/libayatana-appindicator-gtk3.json
@@ -39,7 +47,7 @@ modules:
   - name: debriddownloader
     buildsystem: simple
     build-options:
-      append-path: /usr/lib/sdk/rust-stable/bin:/usr/lib/sdk/node20/bin
+      append-path: /usr/lib/sdk/rust-stable/bin:/usr/lib/sdk/node24/bin
       env:
         CARGO_HOME: /run/build/debriddownloader/cargo
         CARGO_NET_OFFLINE: 'true'

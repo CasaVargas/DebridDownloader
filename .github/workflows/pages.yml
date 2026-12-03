@@ -1,0 +1,73 @@
+name: Pages
+
+# Deploys the website: docs/ built with Jekyll (as the branch-based Pages build did), plus the
+# Flatpak repo under /flatpak/. The repo comes from flatpak-site.tar.gz on the newest GitHub
+# release that has one (flatpak.yml attaches it), so a docs-only deploy keeps serving it.
+#
+# Does nothing until the repository's Pages source is set to "GitHub Actions"; until then the
+# branch-based build of main:/docs keeps serving the site. See packaging/flatpak/README.md.
+on:
+  push:
+    branches: [main]
+    paths:
+      - docs/**
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check the Pages source
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          build_type="$(gh api "repos/${GITHUB_REPOSITORY}/pages" --jq .build_type)"
+          echo "Pages build type: ${build_type}"
+          echo "build_type=${build_type}" >> "${GITHUB_OUTPUT}"
+      - uses: actions/checkout@v4
+        if: steps.source.outputs.build_type == 'workflow'
+      - uses: actions/configure-pages@v5
+        if: steps.source.outputs.build_type == 'workflow'
+      - uses: actions/jekyll-build-pages@v1
+        if: steps.source.outputs.build_type == 'workflow'
+        with:
+          source: ./docs
+          destination: ./_site
+      - name: Add the Flatpak repo from the newest release that has one
+        if: steps.source.outputs.build_type == 'workflow'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="$(gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=30" --jq \
+            '[.[] | select(.draft | not) | select(any(.assets[]; .name == "flatpak-site.tar.gz"))][0].tag_name // empty')"
+          if [ -z "${tag}" ]; then
+            echo "No release carries flatpak-site.tar.gz yet; deploying the site without /flatpak/."
+            exit 0
+          fi
+          echo "Serving the Flatpak repo from ${tag}"
+          gh release download "${tag}" --repo "${GITHUB_REPOSITORY}" --pattern flatpak-site.tar.gz --dir "${RUNNER_TEMP}"
+          # jekyll-build-pages leaves _site owned by root.
+          sudo mkdir -p _site/flatpak
+          sudo tar -xzf "${RUNNER_TEMP}/flatpak-site.tar.gz" -C _site/flatpak
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.source.outputs.build_type == 'workflow'
+        with:
+          path: ./_site
+      - uses: actions/deploy-pages@v4
+        id: deployment
+        if: steps.source.outputs.build_type == 'workflow'

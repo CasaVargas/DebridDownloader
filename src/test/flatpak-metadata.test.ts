@@ -66,6 +66,12 @@ describe("Flatpak AppStream metainfo", () => {
     expect(metainfo).toContain(`<launchable type="desktop-id">${APP_ID}.desktop</launchable>`);
   });
 
+  it("lists the current app version as its newest release", () => {
+    // The tag build of flatpak.yml refuses to publish a version the metainfo does not list.
+    const version = JSON.parse(read(resolve(root, "package.json"))).version;
+    expect(metainfo.match(/<release version="([^"]+)"/)?.[1]).toBe(version);
+  });
+
   it("declares the same license as src-tauri/Cargo.toml", () => {
     const cargo = read(resolve(root, "src-tauri/Cargo.toml"));
     const license = cargo.match(/^license\s*=\s*"([^"]+)"/m)?.[1];

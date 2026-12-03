@@ -1,7 +1,8 @@
 // @vitest-environment node
 // Grep-based checks on the Flatpak CI workflow (#100): it runs on ubuntu-22.04, validates the
 // .desktop file and metainfo, generates the offline sources, downloads them, then builds the
-// manifest with flatpak-builder --force-clean and --disable-download. build.yml stays untouched.
+// manifest with flatpak-builder --force-clean and --disable-download. On stable tags it publishes a
+// signed repo. build.yml stays untouched.
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -37,9 +38,11 @@ describe("Flatpak CI workflow", () => {
   const runs = runLines(workflow);
   const builder = runs.filter((r) => r.startsWith("flatpak-builder "));
 
-  it("exists and runs on ubuntu-22.04", () => {
+  it("exists and builds x86_64 and aarch64 on ubuntu-22.04", () => {
     expect(workflow).not.toBe("");
-    expect(workflow).toMatch(/^\s+runs-on: ubuntu-22\.04$/m);
+    expect(workflow).toMatch(/^\s+runner: ubuntu-22\.04$/m);
+    expect(workflow).toMatch(/^\s+runner: ubuntu-22\.04-arm$/m);
+    expect(workflow).toMatch(/^\s+runs-on: \$\{\{ matrix\.runner \}\}$/m);
   });
 
   it("installs flatpak-builder, appstream and desktop-file-utils", () => {
@@ -72,6 +75,26 @@ describe("Flatpak CI workflow", () => {
     for (const cmd of builder) expect(cmd).toMatch(/"\$\{APP_ID\}\.yml"$/);
     expect(workflow).toMatch(new RegExp(`^\\s+APP_ID: ${APP_ID.replace(/\./g, "\\.")}$`, "m"));
     expect(existsSync(resolve(root, "packaging/flatpak", `${APP_ID}.yml`))).toBe(true);
+  });
+
+  it("publishes a signed repo for stable tags only, and builds the branch the manifest names", () => {
+    expect(workflow).toMatch(/^\s+tags: \["v\*"\]$/m);
+    expect(workflow).toContain("!contains(github.ref_name, '-')");
+    expect(workflow).toContain("secrets.FLATPAK_GPG_PRIVATE_KEY");
+    // Both commands span several lines, so match across the continuation.
+    expect(workflow).toMatch(/flatpak build-commit-from [^\n]*\\\n\s+--gpg-sign=/);
+    expect(workflow).toMatch(/flatpak build-update-repo [^\n]*--default-branch="\$\{BRANCH\}"/);
+    const branch = workflow.match(/^\s+BRANCH: (\S+)$/m)?.[1];
+    const manifest = readFileSync(resolve(root, "packaging/flatpak", `${APP_ID}.yml`), "utf8");
+    expect(manifest).toMatch(new RegExp(`^default-branch: ${branch}$`, "m"));
+  });
+
+  it("never uploads to a release or redeploys the site from a dry run", () => {
+    for (const name of ["Attach to the GitHub release", "Redeploy the site with the new repo"]) {
+      const at = workflow.indexOf(`- name: ${name}`);
+      expect(at).toBeGreaterThan(0);
+      expect(workflow.slice(at).split("\n")[1].trim()).toBe("if: env.DRY_RUN != 'true'");
+    }
   });
 
   it("leaves build.yml (the updater's latest.json source) without Flatpak steps", () => {
