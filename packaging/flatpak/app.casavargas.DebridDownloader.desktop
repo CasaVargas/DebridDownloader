@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=DebridDownloader
+GenericName=Debrid Downloader
+Comment=Download from Real-Debrid, TorBox, Premiumize and AllDebrid
+Exec=debriddownloader %u
+Icon=app.casavargas.DebridDownloader
+Terminal=false
+Categories=Network;FileTransfer;
+Keywords=debrid;torrent;magnet;download;real-debrid;torbox;premiumize;alldebrid;
+MimeType=x-scheme-handler/magnet;
+StartupNotify=true
+StartupWMClass=debriddownloader
