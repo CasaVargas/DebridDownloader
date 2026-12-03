@@ -78,7 +78,16 @@ jobs:
       # Fetch phase: runtimes, SDK extensions and every source. The build below has no network.
       - name: Download runtimes and sources
         working-directory: packaging/flatpak
-        run: flatpak-builder --user --force-clean --install-deps-from=flathub --download-only build-dir "${APP_ID}.yml"
+        run: |
+          # Flathub now and then answers 404 for a runtime it is in the middle of publishing.
+          download() {
+            flatpak-builder --user --force-clean --install-deps-from=flathub --download-only build-dir "${APP_ID}.yml"
+          }
+          for attempt in 1 2 3 4 5; do
+            download && break
+            [ "${attempt}" -lt 5 ] || exit 1
+            sleep 60
+          done
       - name: Build (offline)
         working-directory: packaging/flatpak
         run: flatpak-builder --user --force-clean --disable-download --repo=repo build-dir "${APP_ID}.yml"
