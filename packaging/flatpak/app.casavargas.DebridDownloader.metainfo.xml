@@ -46,6 +46,15 @@
   </provides>
 
   <releases>
+    <release version="1.9.0" date="2026-12-03">
+      <description>
+        <ul>
+          <li>First Flatpak release, for x64 and ARM64</li>
+          <li>Tracker search waits until you stop typing and no longer shows results from an older query</li>
+          <li>TorBox Search is removed because TorBox shut the service down</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.8.0" date="2026-11-12"/>
   </releases>
 </component>

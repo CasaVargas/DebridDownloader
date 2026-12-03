@@ -16,6 +16,17 @@ type UpdateStatus =
 
 const CHANGELOG: { version: string; title: string; items: string[] }[] = [
   {
+    version: "1.9.0",
+    title: "Flatpak, Save to This Device & Steadier Search",
+    items: [
+      "Linux: now available as a Flatpak for x64 and ARM64, from our own signed repository, updated through flatpak update or your software center",
+      "Server edition: Save to this device downloads a finished file through your browser",
+      "Tracker search waits until you stop typing, and results from an older query no longer replace newer ones",
+      "Pressing Enter in Search Trackers runs the search right away",
+      "TorBox Search is removed because TorBox shut the service down; use Prowlarr or Jackett for tracker search",
+    ],
+  },
+  {
     version: "1.8.0",
     title: "AllDebrid, Archive Contents & a Server Edition",
     items: [
