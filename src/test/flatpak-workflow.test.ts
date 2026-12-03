@@ -1,5 +1,5 @@
 // @vitest-environment node
-// Grep-based checks on the Flatpak CI workflow (#100): it runs on ubuntu-22.04, validates the
+// Grep-based checks on the Flatpak CI workflow (#100): it runs on ubuntu-24.04, validates the
 // .desktop file and metainfo, generates the offline sources, downloads them, then builds the
 // manifest with flatpak-builder --force-clean and --disable-download. On stable tags it publishes a
 // signed repo. build.yml stays untouched.
@@ -38,11 +38,14 @@ describe("Flatpak CI workflow", () => {
   const runs = runLines(workflow);
   const builder = runs.filter((r) => r.startsWith("flatpak-builder "));
 
-  it("exists and builds x86_64 and aarch64 on ubuntu-22.04", () => {
+  it("exists and builds x86_64 and aarch64 on ubuntu-24.04, without the Flatpak PPA", () => {
     expect(workflow).not.toBe("");
-    expect(workflow).toMatch(/^\s+runner: ubuntu-22\.04$/m);
-    expect(workflow).toMatch(/^\s+runner: ubuntu-22\.04-arm$/m);
+    expect(workflow).toMatch(/^\s+runner: ubuntu-24\.04$/m);
+    expect(workflow).toMatch(/^\s+runner: ubuntu-24\.04-arm$/m);
     expect(workflow).toMatch(/^\s+runs-on: \$\{\{ matrix\.runner \}\}$/m);
+    // 22.04's flatpak-builder 1.2 breaks the appindicator module, and the PPA was unreliable.
+    expect(runs.join("\n")).not.toMatch(/add-apt-repository/);
+    expect(runs.join("\n")).toMatch(/dpkg --compare-versions .*flatpak-builder\)" ge 1\.4/);
   });
 
   it("installs flatpak-builder, appstream and desktop-file-utils", () => {
