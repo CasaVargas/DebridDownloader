@@ -61,7 +61,7 @@ flatpak install --user https://casavargas.app/DebridDownloader/flatpak/DebridDow
 flatpak run app.casavargas.DebridDownloader
 ```
 
-This installs from our own signed repository and sets it up as a remote, so `flatpak update` and your software center keep the app current. Runtimes come from Flathub, which is added for you if it is missing. The `.flatpak` files on the [latest release](https://github.com/CasaVargas/DebridDownloader/releases/latest) do the same for an offline install.
+This installs from our own signed repository and sets it up as a remote, so `flatpak update` and your software center keep the app current. Runtimes come from Flathub, which is added for you if it is missing. The `.flatpak` files on the [latest release](https://github.com/CasaVargas/DebridDownloader/releases/latest) set up the same remote, if you would rather download a file.
 
 ## Getting started
 
