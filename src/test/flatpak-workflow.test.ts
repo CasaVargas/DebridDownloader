@@ -1,0 +1,81 @@
+// @vitest-environment node
+// Grep-based checks on the Flatpak CI workflow (#100): it runs on ubuntu-22.04, validates the
+// .desktop file and metainfo, generates the offline sources, downloads them, then builds the
+// manifest with flatpak-builder --force-clean and --disable-download. build.yml stays untouched.
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+
+const APP_ID = "app.casavargas.DebridDownloader";
+const root = resolve(__dirname, "../..");
+const workflowPath = resolve(root, ".github/workflows/flatpak.yml");
+const workflow = existsSync(workflowPath) ? readFileSync(workflowPath, "utf8") : "";
+
+/** The `run:` commands of the workflow, one string per line of shell. */
+function runLines(yaml: string): string[] {
+  const out: string[] = [];
+  const lines = yaml.split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    const m = lines[i].match(/^(\s*)(?:-\s+)?run:\s*(.*)$/);
+    if (!m) continue;
+    if (m[2] && m[2] !== "|") {
+      out.push(m[2].trim());
+      continue;
+    }
+    const indent = m[1].length;
+    for (let j = i + 1; j < lines.length; j++) {
+      const l = lines[j];
+      if (l.trim() === "") continue;
+      if (l.match(/^\s*/)![0].length <= indent) break;
+      out.push(l.trim());
+    }
+  }
+  return out;
+}
+
+describe("Flatpak CI workflow", () => {
+  const runs = runLines(workflow);
+  const builder = runs.filter((r) => r.startsWith("flatpak-builder "));
+
+  it("exists and runs on ubuntu-22.04", () => {
+    expect(workflow).not.toBe("");
+    expect(workflow).toMatch(/^\s+runs-on: ubuntu-22\.04$/m);
+  });
+
+  it("installs flatpak-builder, appstream and desktop-file-utils", () => {
+    expect(runs.join("\n")).toMatch(/apt-get install -y .*flatpak-builder/);
+    expect(runs.join("\n")).toMatch(/apt-get install -y .*appstream/);
+    expect(runs.join("\n")).toMatch(/apt-get install -y .*desktop-file-utils/);
+  });
+
+  it("validates the desktop file (with the magnet handler) and the AppStream metadata", () => {
+    expect(runs).toContain("desktop-file-validate packaging/flatpak/*.desktop");
+    expect(runs).toContain("grep -q 'x-scheme-handler/magnet' packaging/flatpak/*.desktop");
+    expect(runs).toContain("appstreamcli validate --no-net packaging/flatpak/*.metainfo.xml");
+  });
+
+  it("generates the offline sources before any flatpak-builder step", () => {
+    const gen = runs.findIndex((r) => r.includes("packaging/flatpak/generate-sources.sh"));
+    const firstBuilder = runs.findIndex((r) => r.startsWith("flatpak-builder "));
+    expect(gen).toBeGreaterThanOrEqual(0);
+    expect(firstBuilder).toBeGreaterThan(gen);
+  });
+
+  it("downloads first, then builds the manifest offline with --force-clean --disable-download", () => {
+    expect(builder).toHaveLength(2);
+    const [download, build] = builder;
+    expect(download).toContain("--download-only");
+    expect(download).toContain("--install-deps-from=flathub");
+    expect(build).toContain("--force-clean");
+    expect(build).toContain("--disable-download");
+    expect(build).not.toContain("--download-only");
+    for (const cmd of builder) expect(cmd).toMatch(/"\$\{APP_ID\}\.yml"$/);
+    expect(workflow).toMatch(new RegExp(`^\\s+APP_ID: ${APP_ID.replace(/\./g, "\\.")}$`, "m"));
+    expect(existsSync(resolve(root, "packaging/flatpak", `${APP_ID}.yml`))).toBe(true);
+  });
+
+  it("leaves build.yml (the updater's latest.json source) without Flatpak steps", () => {
+    const buildYml = readFileSync(resolve(root, ".github/workflows/build.yml"), "utf8");
+    expect(buildYml).not.toMatch(/flatpak/i);
+  });
+});
