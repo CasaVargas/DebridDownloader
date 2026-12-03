@@ -151,6 +151,7 @@ kbd { font-family: inherit; font-size: 13px; padding: 1px 6px; border: 1px solid
 .dl-table td a { margin-right: 20px; display: inline-block; }
 .dl-table tr.recommended th::after { content: "Detected"; margin-left: 8px; font-size: 12px; font-weight: 500; color: var(--text-3); border: 1px solid var(--border); border-radius: 4px; padding: 0 6px; }
 .dl-note { color: var(--text-3); font-size: 14px; margin-top: 16px; }
+.dl-note code { overflow-wrap: anywhere; }
 @media (max-width: 600px) {
   .dl-table th, .dl-table td { display: block; width: auto; }
   .dl-table td { border-top: 0; padding-top: 0; }
@@ -204,7 +205,7 @@ footer { border-top: 1px solid var(--border); padding: 40px 0 56px; font-size: 1
         </a>
         <a class="btn btn-secondary" href="https://github.com/CasaVargas/DebridDownloader">View on GitHub</a>
       </div>
-      <p class="meta">Version 1.8.0 · macOS, Windows, Linux, and <a href="#docker">Docker</a> · GPL-3.0</p>
+      <p class="meta">Version 1.9.0 · macOS, Windows, Linux, and <a href="#docker">Docker</a> · GPL-3.0</p>
 
       <div class="shot hero-shot">
         <picture>
@@ -331,8 +332,13 @@ footer { border-top: 1px solid var(--border); padding: 40px 0 56px; font-size: 1
                 <a data-file="aarch64.AppImage" href="https://github.com/CasaVargas/DebridDownloader/releases/latest">AppImage (ARM64)</a>
               </td>
             </tr>
+            <tr>
+              <th scope="row">Linux, Flatpak<small>x64 and ARM64 · updates through Flatpak</small></th>
+              <td><a href="flatpak/DebridDownloader.flatpakref">Flatpak install file</a></td>
+            </tr>
           </tbody>
         </table>
+        <p class="dl-note">Flatpak from a terminal: <code>flatpak install --user https://casavargas.app/DebridDownloader/flatpak/DebridDownloader.flatpakref</code></p>
         <p class="dl-note">Also available as .rpm, and on the <a href="https://github.com/CasaVargas/DebridDownloader/releases/latest">GitHub releases page</a>. For a NAS or home server, see <a href="#docker">Docker</a>.</p>
       </div>
     </section>
@@ -391,7 +397,7 @@ footer { border-top: 1px solid var(--border); padding: 40px 0 56px; font-size: 1
 
   <script>
 (function () {
-  var VERSION = '1.8.0';
+  var VERSION = '1.9.0';
   var BASE = 'https://github.com/CasaVargas/DebridDownloader/releases/download/v' + VERSION + '/DebridDownloader_' + VERSION + '_';
 
   // Direct links to each release asset (hrefs fall back to the releases page without JS).
