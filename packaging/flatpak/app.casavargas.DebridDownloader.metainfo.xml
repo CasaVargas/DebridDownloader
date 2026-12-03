@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>app.casavargas.DebridDownloader</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+
+  <name>DebridDownloader</name>
+  <summary>Resumable downloads from your debrid service</summary>
+
+  <developer id="app.casavargas">
+    <name>CasaVargas</name>
+  </developer>
+
+  <description>
+    <p>
+      A free, open-source desktop downloader for Real-Debrid, TorBox, Premiumize and AllDebrid.
+      Add a magnet link or a torrent, and DebridDownloader fetches the files from your debrid
+      service.
+    </p>
+    <ul>
+      <li>Multiple connections per file, resuming after dropped connections, restarts and crashes</li>
+      <li>Tracker search, a watchlist and magnet link handling</li>
+      <li>Stream to the built-in player or cast to a TV</li>
+      <li>Archive extraction and media server library scans when a download finishes</li>
+      <li>API tokens stay in your system keyring</li>
+    </ul>
+  </description>
+
+  <launchable type="desktop-id">app.casavargas.DebridDownloader.desktop</launchable>
+
+  <url type="homepage">https://casavargas.app/DebridDownloader/</url>
+  <url type="bugtracker">https://github.com/CasaVargas/DebridDownloader/issues</url>
+
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/CasaVargas/DebridDownloader/main/docs/screens/downloads-dark.png</image>
+      <caption>Downloads in progress, each over several connections</caption>
+    </screenshot>
+  </screenshots>
+
+  <content_rating type="oars-1.1"/>
+
+  <provides>
+    <binary>debriddownloader</binary>
+    <mediatype>x-scheme-handler/magnet</mediatype>
+  </provides>
+
+  <releases>
+    <release version="1.8.0" date="2026-11-12"/>
+  </releases>
+</component>
