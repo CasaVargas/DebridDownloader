@@ -1,0 +1,8 @@
+# Written by generate-sources.sh
+cargo-sources.json
+node-sources.json
+shared-modules/
+# flatpak-builder output
+build-dir/
+repo/
+.flatpak-builder/
