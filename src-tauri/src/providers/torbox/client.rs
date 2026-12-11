@@ -11,6 +11,17 @@ use crate::providers::DebridProvider;
 
 const BASE_URL: &str = "https://api.torbox.app/v1/api";
 
+/// Maps TorBox's numeric `/user/me` plan code to a display label.
+/// 0 = Free (no tier label); 2 is Pro ($10) and 3 is Standard ($5) — not price order.
+fn torbox_plan_label(plan: u64) -> Option<&'static str> {
+    match plan {
+        1 => Some("Essential"),
+        2 => Some("Pro"),
+        3 => Some("Standard"),
+        _ => None,
+    }
+}
+
 #[derive(Clone)]
 pub struct TorBoxClient {
     http: Client,
@@ -209,6 +220,9 @@ impl DebridProvider for TorBoxClient {
             email: user.email,
             premium: user.is_subscribed,
             expiration: user.premium_expires_at,
+            // Tier label whenever plan > 0, even if `is_subscribed` is false
+            // (plan is the purchased tier; subscription state is separate).
+            plan: torbox_plan_label(user.plan).map(str::to_string),
         })
     }
 
@@ -393,5 +407,20 @@ impl DebridProvider for TorBoxClient {
             }
             _ => Ok(vec![]),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::torbox_plan_label;
+
+    #[test]
+    fn torbox_plan_codes_map_to_tier_labels() {
+        assert_eq!(torbox_plan_label(0), None);
+        assert_eq!(torbox_plan_label(1), Some("Essential"));
+        assert_eq!(torbox_plan_label(2), Some("Pro"));
+        assert_eq!(torbox_plan_label(3), Some("Standard"));
+        // Unknown/future codes fall back to the premium/Free label.
+        assert_eq!(torbox_plan_label(99), None);
     }
 }

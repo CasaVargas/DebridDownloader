@@ -1041,7 +1041,7 @@ mod tests {
         async fn authenticate(&self, auth: &ProviderAuth) -> Result<User, ProviderError> {
             match auth {
                 ProviderAuth::Token(t) if t == GOOD => {
-                    Ok(User { username: "u".into(), email: "e".into(), premium: true, expiration: None })
+                    Ok(User { username: "u".into(), email: "e".into(), premium: true, expiration: None, plan: None })
                 }
                 _ => Err(ProviderError::Api { message: "Bad token".into(), code: None }),
             }

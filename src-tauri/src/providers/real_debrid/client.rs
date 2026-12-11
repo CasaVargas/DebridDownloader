@@ -433,6 +433,7 @@ impl DebridProvider for RdClient {
             email: rd_user.email,
             premium: rd_user.premium > 0,
             expiration: Some(rd_user.expiration),
+            plan: None,
         })
     }
 
