@@ -1,12 +1,13 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { searchTorrents, checkCacheAvailability, getTrackerConfigs } from "../api/search";
 import { listTorrents, addMagnet, selectTorrentFiles } from "../api/torrents";
 import type { SearchResult, Torrent, TrackerStatus } from "../types";
 import { Button, cn, EmptyState, Input, Kbd, Spinner, StatusDot } from "../components/ui";
 import { torrentStatusDot, torrentStatusLabel } from "../utils";
+import { DEFAULT_SEARCH_SORT, nextSearchSort, sortSearchResults, type SearchSort, type SearchSortKey } from "../lib/searchSort";
 
-const SEARCH_COLS = "minmax(0, 1fr) calc(var(--spacing) * 24) calc(var(--spacing) * 20) calc(var(--spacing) * 16) calc(var(--spacing) * 18)";
+const SEARCH_COLS = "minmax(0, 1fr) calc(var(--spacing) * 24) calc(var(--spacing) * 20) calc(var(--spacing) * 16) calc(var(--spacing) * 22) calc(var(--spacing) * 18)";
 // Wait this long after the last keystroke before hitting the trackers (Prowlarr fans each query
 // out to every indexer, so partial queries are expensive). Enter skips the wait.
 const SEARCH_DEBOUNCE_MS = 600;
@@ -44,6 +45,7 @@ export default function SearchPage() {
   // Whether any search source (enabled tracker) exists, for the "no trackers" empty state.
   const [sourcesKnown, setSourcesKnown] = useState(false);
   const [hasSearchSource, setHasSearchSource] = useState(true);
+  const [sort, setSort] = useState<SearchSort>(DEFAULT_SEARCH_SORT);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -74,10 +76,10 @@ export default function SearchPage() {
       .catch(() => {});
   }, []);
 
-  // Reset selectedIndex when query or mode changes
+  // Reset selectedIndex when query, mode or sort changes
   useEffect(() => {
     setSelectedIndex(0);
-  }, [query, mode]);
+  }, [query, mode, sort]);
 
   // Runs one tracker search. Each run takes a new request id; a response, error or cache check
   // that comes back after a newer search started (or after the input was cleared) is dropped.
@@ -174,7 +176,8 @@ export default function SearchPage() {
       )
     : [];
 
-  const displayResults = mode === "search" ? searchResults : filteredLocal;
+  const sortedResults = useMemo(() => sortSearchResults(searchResults, sort), [searchResults, sort]);
+  const displayResults = mode === "search" ? sortedResults : filteredLocal;
 
   const handleAddTorrent = useCallback(async (result: SearchResult) => {
     setAddingHash(result.info_hash);
@@ -233,7 +236,7 @@ export default function SearchPage() {
         if (displayResults.length === 0) return;
 
         if (mode === "search") {
-          const result = searchResults[selectedIndex];
+          const result = sortedResults[selectedIndex];
           if (result && !addedHashes.has(result.info_hash) && addingHash !== result.info_hash) {
             handleAddTorrent(result);
           }
@@ -245,11 +248,31 @@ export default function SearchPage() {
         }
       }
     },
-    [displayResults, mode, query, runSearch, selectedIndex, searchResults, filteredLocal, addedHashes, addingHash, handleAddTorrent, handleSelectTorrent]
+    [displayResults, mode, query, runSearch, selectedIndex, sortedResults, filteredLocal, addedHashes, addingHash, handleAddTorrent, handleSelectTorrent]
   );
 
   const warningTrackers = trackerStatus.filter((t) => !t.ok);
   const noTrackers = sourcesKnown && !hasSearchSource;
+
+  const sortHeader = (key: SearchSortKey, label: string, align?: "right") => {
+    const active = sort.key === key;
+    return (
+      <span
+        role="columnheader"
+        aria-sort={active ? (sort.direction === "asc" ? "ascending" : "descending") : "none"}
+        className={cn("min-w-0 truncate", align === "right" && "text-right")}
+      >
+        <button
+          type="button"
+          onClick={() => setSort((prev) => nextSearchSort(prev, key))}
+          className={cn("inline-flex items-center gap-1 uppercase tracking-wider hover:text-fg", active && "text-fg")}
+        >
+          {label}
+          {active && <span aria-hidden>{sort.direction === "asc" ? "↑" : "↓"}</span>}
+        </button>
+      </span>
+    );
+  };
 
   const tabClass = (active: boolean) =>
     cn(
@@ -316,16 +339,18 @@ export default function SearchPage() {
               className="sticky top-0 z-10 grid h-6.5 select-none items-center gap-3 border-b border-border bg-bg px-4 text-xs font-semibold uppercase tracking-wider text-fg-muted"
               style={{ gridTemplateColumns: mode === "search" ? SEARCH_COLS : LOCAL_COLS }}
             >
-              <span role="columnheader">Name</span>
               {mode === "search" ? (
                 <>
-                  <span role="columnheader">Source</span>
-                  <span role="columnheader" className="text-right">Size</span>
-                  <span role="columnheader" className="text-right">Seeders</span>
+                  {sortHeader("name", "Name")}
+                  {sortHeader("source", "Source")}
+                  {sortHeader("size", "Size", "right")}
+                  {sortHeader("seeders", "Seeders", "right")}
+                  {sortHeader("date", "Date", "right")}
                   <span role="columnheader" />
                 </>
               ) : (
                 <>
+                  <span role="columnheader">Name</span>
                   <span role="columnheader" className="text-right">Size</span>
                   <span role="columnheader">Status</span>
                 </>
@@ -365,6 +390,7 @@ export default function SearchPage() {
                     <span role="cell" className="truncate text-sm text-fg-secondary">{result.source}</span>
                     <span role="cell" className="text-right text-base text-fg-secondary tabular">{result.size_display}</span>
                     <span role="cell" className={cn("text-right text-base font-medium tabular", seederColor)}>↑{result.seeders}</span>
+                    <span role="cell" className="truncate text-right text-sm text-fg-secondary tabular" title={result.date || undefined}>{result.date || "—"}</span>
                     <span role="cell" className="flex justify-end" onClick={(e) => e.stopPropagation()}>
                       {isAdded ? (
                         <StatusDot status="success"><span className="text-sm">Added</span></StatusDot>
