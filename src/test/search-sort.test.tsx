@@ -133,11 +133,15 @@ describe("SearchPage sortable columns (#111)", () => {
 
   it("keyboard selection follows the sorted order", async () => {
     const input = await setup();
-    fireEvent.click(header("Size"));
-    fireEvent.click(header("Size")); // smallest first: Delta, alpha, ...
+    fireEvent.click(header("Name"));
+    fireEvent.click(header("Name")); // Z→A: Delta, Charlie, Bravo, alpha
     await act(async () => { fireEvent.keyDown(input, { key: "ArrowDown" }); });
-    expect(screen.getAllByRole("row")[2].getAttribute("aria-selected")).toBe("true");
+    // Sorted index 1 is Charlie; in the unsorted backend order index 1 is alpha.
+    const selected = screen.getAllByRole("row").slice(1).filter((row) => row.getAttribute("aria-selected") === "true");
+    expect(selected.map((row) => within(row).getAllByRole("cell")[0].textContent)).toEqual(["Charlie"]);
     await act(async () => { fireEvent.keyDown(input, { key: "Enter" }); });
-    expect(addMagnet).toHaveBeenCalledWith(RESULTS[1].magnet);
+    expect(addMagnet).toHaveBeenCalledTimes(1);
+    expect(addMagnet).toHaveBeenCalledWith(RESULTS[2].magnet);
+    expect(addMagnet).not.toHaveBeenCalledWith(RESULTS[1].magnet);
   });
 });
