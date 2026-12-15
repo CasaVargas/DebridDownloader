@@ -212,6 +212,9 @@ GPL-3.0. See [LICENSE](LICENSE).
 
 ## More from Casa Vargas
 
+- **[Nimbus](https://github.com/CasaVargas/Nimbus):** every cloud you use in one Mac window and in Finder, built on rclone. Free and open source
+- **[Deckle](https://github.com/CasaVargas/deckle):** a morning newspaper for your Kindle, Kobo or reMarkable, built on your own computer. Free and open source
+- **[Unanchored](https://github.com/CasaVargas/Unanchored):** keeps a stock AnkerMake M5 3D printer usable without the vendor's servers. Free, open source and experimental
 - **[Beltr](https://beltr.app):** AI karaoke for Windows, macOS, and Linux
 - **[OneScribe](https://getonescribe.app):** an on-device document scanner for iOS
 - **[casavargas.app](https://casavargas.app):** all projects
