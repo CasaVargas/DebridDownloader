@@ -204,6 +204,7 @@ impl DebridProvider for PremiumizeClient {
             email: String::new(),
             premium: premium_until > now,
             expiration,
+            plan: None,
         })
     }
 

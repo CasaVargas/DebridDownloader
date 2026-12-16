@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { getAvailableProviders, switchProvider, getActiveProvider } from "../../api/providers";
 import type { ProviderInfo } from "../../types";
 import { useAuth } from "../../hooks/useAuth";
-import { providerName } from "../../lib/providers";
+import { planLabel, providerName } from "../../lib/providers";
 import { Button, Select, SettingsGroup, SettingsRow, Spinner } from "../../components/ui";
 
 export default function AccountSettings() {
@@ -37,7 +37,7 @@ export default function AccountSettings() {
   const premiumDays = user?.expiration
     ? Math.ceil((new Date(user.expiration).getTime() - Date.now()) / 86400000)
     : 0;
-  const plan = user ? (user.premium ? "Premium" : "Free") : "";
+  const plan = user ? planLabel(user) : "";
 
   return (
     <SettingsGroup>

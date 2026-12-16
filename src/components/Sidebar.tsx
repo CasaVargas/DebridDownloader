@@ -4,7 +4,7 @@ import { useDownloadTasks } from "../hooks/useDownloadTasks";
 import { getActiveProvider } from "../api/providers";
 import { isFlatpak } from "../api/platform";
 import { check } from "@tauri-apps/plugin-updater";
-import { providerName } from "../lib/providers";
+import { planLabel, providerName } from "../lib/providers";
 import { isActiveStatus } from "../lib/downloadStatus";
 import { cn, CountBadge, Kbd, Menu, StatusDot } from "./ui";
 
@@ -112,7 +112,7 @@ export default function Sidebar({
     },
   ];
 
-  const plan = user ? (user.premium ? "Premium" : "Free") : "";
+  const plan = user ? planLabel(user) : "";
   const accountLabel = [providerId ? providerName(providerId) : null, plan || null].filter(Boolean).join(" · ");
 
   return (

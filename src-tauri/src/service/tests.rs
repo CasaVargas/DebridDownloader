@@ -94,7 +94,7 @@ impl DebridProvider for FakeProvider {
         match auth {
             ProviderAuth::Token(t) if *t == self.good_token => {
                 self.log(format!("authenticate:{}", t));
-                Ok(User { username: "u".into(), email: "e".into(), premium: true, expiration: None })
+                Ok(User { username: "u".into(), email: "e".into(), premium: true, expiration: None, plan: None })
             }
             _ => Err(ProviderError::Api { message: "Bad token".into(), code: None }),
         }

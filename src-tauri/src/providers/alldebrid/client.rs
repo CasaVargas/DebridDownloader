@@ -281,6 +281,7 @@ impl DebridProvider for AllDebridClient {
             email: user.email,
             premium: user.is_premium,
             expiration: timestamp(Some(user.premium_until)),
+            plan: None,
         })
     }
 

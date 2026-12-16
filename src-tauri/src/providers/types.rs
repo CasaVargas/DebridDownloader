@@ -79,6 +79,10 @@ pub struct User {
     pub email: String,
     pub premium: bool,
     pub expiration: Option<String>,
+    /// Display-ready plan/tier label (e.g. TorBox "Essential"); `None` for
+    /// providers without tiers, where the UI falls back to `premium`.
+    #[serde(default)]
+    pub plan: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

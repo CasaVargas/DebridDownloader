@@ -25,6 +25,8 @@ export interface User {
   email: string;
   premium: boolean;
   expiration: string | null;
+  /** Display-ready plan/tier label (e.g. TorBox "Essential"); null for providers without tiers. */
+  plan: string | null;
 }
 
 // ── Provider ──
