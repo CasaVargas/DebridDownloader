@@ -1,17 +1,61 @@
-# DebridDownloader
+<p align="center">
+  <img src="docs/icon.png" width="96" height="96" alt="">
+</p>
 
-A free, open-source desktop downloader for [Real-Debrid](https://real-debrid.com), [TorBox](https://torbox.app), [Premiumize](https://premiumize.me), and [AllDebrid](https://alldebrid.com). Resumable multi-connection downloads, a native interface in light or dark, and your tokens stay in your OS keychain.
+<h1 align="center">DebridDownloader</h1>
+
+<p align="center">
+  <strong>Downloads that pick up where you left off.</strong><br>
+  One queue for your files on macOS, Windows and Linux.
+</p>
 
 [![Latest release](https://img.shields.io/github/v/release/CasaVargas/DebridDownloader?label=release)](https://github.com/CasaVargas/DebridDownloader/releases/latest)
 [![Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FCasaVargas%2FDebridDownloader%2Fbadges%2Fdownloads.json)](https://github.com/CasaVargas/DebridDownloader/releases)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 
-**[Download](https://casavargas.app/DebridDownloader/#download)** · **[Website](https://casavargas.app/DebridDownloader/)** · **[Release notes](https://github.com/CasaVargas/DebridDownloader/releases)**
+<p align="center">
+  <a href="#download"><b>Download</b></a> ·
+  <a href="#getting-started">Get started</a> ·
+  <a href="#docker-headless-server">Docker</a> ·
+  <a href="https://casavargas.app/DebridDownloader/">Website</a> ·
+  <a href="https://github.com/CasaVargas/DebridDownloader/releases">Release notes</a>
+</p>
+
+Connect [Real-Debrid](https://real-debrid.com), [TorBox](https://torbox.app), [Premiumize](https://premiumize.me) or [AllDebrid](https://alldebrid.com). Choose the files you want, then follow each connection as it downloads. The app is free and open source. You’ll need a provider account.
 
 <picture>
-  <source media="(prefers-color-scheme: light)" srcset="docs/screens/downloads-light.png">
-  <img src="docs/screens/downloads-dark.png" alt="The Downloads view: two Linux installers downloading, two paused, and two queued. The details panel shows progress across four connections." width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screens/downloads-dark.png">
+  <img src="docs/screens/downloads-light.png" width="100%" alt="Two Linux installers downloading, two paused and two queued. The selected file shows progress across four connections.">
 </picture>
+
+## Inside the app
+
+**Search your trackers.** Sort by name, source, size, seeders or date. Press <kbd>Enter</kbd> to open the highlighted result. The examples below use sample Linux installers.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screens/search-dark.png">
+  <img src="docs/screens/search-light.png" width="100%" alt="Search results for Linux sorted by size, with the largest installer first.">
+</picture>
+
+<details>
+<summary><strong>Torrents</strong> · Inspect a ready torrent and choose files</summary>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screens/torrents-dark.png">
+  <img src="docs/screens/torrents-light.png" width="100%" alt="A ready Ubuntu torrent selected, with its size, files and download action in the details panel.">
+</picture>
+
+</details>
+
+<details>
+<summary><strong>Settings</strong> · Choose a theme, accent color and default sort order</summary>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screens/settings-dark.png">
+  <img src="docs/screens/settings-light.png" width="100%" alt="General settings with startup options, torrent sort order and six accent colors.">
+</picture>
+
+</details>
 
 ## Features
 
@@ -31,7 +75,7 @@ A free, open-source desktop downloader for [Real-Debrid](https://real-debrid.com
 
 **Everything around the download**
 - Add magnets or `.torrent` files, pick files, and set it as your default magnet handler
-- Search your own trackers: Torznab, Prowlarr, Jackett, TPB-style JSON APIs, and TorBox's built-in search, with a check for what's already cached
+- Connect Torznab, Prowlarr, Jackett or TPB-style JSON sources in **Settings → Search** and check what’s already cached
 - A watch list that finds new releases and adds or notifies automatically
 - Download a ZIP's or RAR's contents straight into folders, with no extract step afterwards: the archive is read remotely with byte-range requests and each file is pulled out on its own (choose which files, too)
 - Auto-extract archives and sort movies and shows into library folders (with TMDB lookups)
@@ -68,7 +112,7 @@ This installs from our own signed repository and sets it up as a remote, so `fla
 1. Install and open DebridDownloader.
 2. Connect your provider:
    - **Real-Debrid:** sign in with OAuth, or paste a token from [real-debrid.com/apitoken](https://real-debrid.com/apitoken)
-   - **TorBox:** paste your API key from [torbox.app](https://torbox.app)
+   - **TorBox:** paste your API key from [torbox.app](https://torbox.app). Your account details show your plan.
    - **Premiumize:** paste your API key from [premiumize.me/account](https://www.premiumize.me/account)
    - **AllDebrid:** paste an API key from [alldebrid.com/apikeys](https://alldebrid.com/apikeys/)
 3. Add a torrent with <kbd>⌘</kbd>/<kbd>Ctrl</kbd> <kbd>N</kbd>, then download it once your provider has it ready.
