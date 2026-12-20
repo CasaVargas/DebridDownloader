@@ -10,7 +10,7 @@ A free, open-source desktop downloader for [Real-Debrid](https://real-debrid.com
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="docs/screens/downloads-light.png">
-  <img src="docs/screens/downloads-dark.png" alt="The Downloads view: a file downloading over 4 connections, others retrying, waiting for network, paused, and queued, with a details panel showing per-connection progress." width="100%">
+  <img src="docs/screens/downloads-dark.png" alt="The Downloads view: two Linux installers downloading, two paused, and two queued. The details panel shows progress across four connections." width="100%">
 </picture>
 
 ## Features
