@@ -16,6 +16,14 @@ type UpdateStatus =
 
 const CHANGELOG: { version: string; title: string; items: string[] }[] = [
   {
+    version: "1.10.0",
+    title: "Tracker sorting and TorBox account details",
+    items: [
+      "Sort tracker results by name, source, size, seeders or date. Press Enter to open the highlighted result.",
+      "See your TorBox subscription tier in your account details.",
+    ],
+  },
+  {
     version: "1.9.0",
     title: "Flatpak, Save to This Device & Steadier Search",
     items: [

@@ -46,6 +46,14 @@
   </provides>
 
   <releases>
+    <release version="1.10.0" date="2026-12-20">
+      <description>
+        <ul>
+          <li>Sort tracker results by name, source, size, seeders or date</li>
+          <li>View your TorBox subscription tier in account details</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.9.0" date="2026-12-03">
       <description>
         <ul>
