@@ -205,7 +205,7 @@ footer { border-top: 1px solid var(--border); padding: 40px 0 56px; font-size: 1
         </a>
         <a class="btn btn-secondary" href="https://github.com/CasaVargas/DebridDownloader">View on GitHub</a>
       </div>
-      <p class="meta">Version 1.9.0 · macOS, Windows, Linux, and <a href="#docker">Docker</a> · GPL-3.0</p>
+      <p class="meta">Version 1.10.0 · macOS, Windows, Linux, and <a href="#docker">Docker</a> · GPL-3.0</p>
 
       <div class="shot hero-shot">
         <picture>
@@ -289,6 +289,14 @@ footer { border-top: 1px solid var(--border); padding: 40px 0 56px; font-size: 1
       <div class="wrap">
         <p class="eyebrow">What's new</p>
         <div class="release-head">
+          <h2>Version 1.10.0</h2>
+          <span class="date">December 2026</span>
+        </div>
+        <ul class="changes">
+          <li>Sort tracker results by name, source, size, seeders or date. Press Enter to open the highlighted result.</li>
+          <li>See your TorBox subscription tier in your account details.</li>
+        </ul>
+        <div class="release-head">
           <h2>Version 1.9.0</h2>
           <span class="date">December 2026</span>
         </div>
@@ -298,18 +306,6 @@ footer { border-top: 1px solid var(--border); padding: 40px 0 56px; font-size: 1
           <li>Tracker search waits until you stop typing, and results from an older query no longer replace newer ones</li>
           <li>Pressing Enter in Search Trackers runs the search right away</li>
           <li>TorBox Search is removed because TorBox shut the service down; use Prowlarr or Jackett for tracker search</li>
-        </ul>
-        <div class="release-head">
-          <h2>Version 1.8.0</h2>
-          <span class="date">November 2026</span>
-        </div>
-        <ul class="changes">
-          <li>AllDebrid joins Real-Debrid, TorBox, and Premiumize as a fourth provider</li>
-          <li>Download a ZIP's or RAR's contents straight into folders, with no extract step afterwards, and choose which files you want</li>
-          <li>Choose which files of a torrent to download</li>
-          <li>Downloads and Completed group files by torrent or archive</li>
-          <li>A headless server edition with the same interface in a browser, as a Docker image for a NAS or home server</li>
-          <li>Downloads to SMB shares no longer fail with "Operation not supported"</li>
         </ul>
         <a href="https://github.com/CasaVargas/DebridDownloader/releases">All release notes on GitHub</a>
       </div>
@@ -407,7 +403,7 @@ footer { border-top: 1px solid var(--border); padding: 40px 0 56px; font-size: 1
 
   <script>
 (function () {
-  var VERSION = '1.9.0';
+  var VERSION = '1.10.0';
   var BASE = 'https://github.com/CasaVargas/DebridDownloader/releases/download/v' + VERSION + '/DebridDownloader_' + VERSION + '_';
 
   // Direct links to each release asset (hrefs fall back to the releases page without JS).
