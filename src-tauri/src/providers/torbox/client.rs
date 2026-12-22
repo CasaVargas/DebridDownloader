@@ -141,6 +141,11 @@ fn map_status(state: &str, download_finished: bool) -> String {
     }
 }
 
+/// Percent, like the other providers. TorBox reports 0.0 to 1.0.
+fn percent(progress: f64) -> f64 {
+    (progress * 100.0).clamp(0.0, 100.0)
+}
+
 fn map_torrent(t: TbTorrent) -> shared::Torrent {
     let status = map_status(&t.download_state, t.download_finished);
     shared::Torrent {
@@ -148,7 +153,7 @@ fn map_torrent(t: TbTorrent) -> shared::Torrent {
         filename: t.name,
         hash: t.hash,
         bytes: t.size,
-        progress: t.progress / 100.0,
+        progress: percent(t.progress),
         status,
         added: t.created_at,
         links: vec![],
@@ -165,7 +170,7 @@ fn map_torrent_detail(t: TbTorrent) -> shared::TorrentInfo {
         filename: t.name,
         hash: t.hash,
         bytes: t.size,
-        progress: t.progress / 100.0,
+        progress: percent(t.progress),
         status,
         added: t.created_at,
         files: t
@@ -422,5 +427,16 @@ mod tests {
         assert_eq!(torbox_plan_label(3), Some("Standard"));
         // Unknown/future codes fall back to the premium/Free label.
         assert_eq!(torbox_plan_label(99), None);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn progress_is_reported_as_percent() {
+        assert_eq!(percent(0.25), 25.0);
+        assert_eq!(percent(1.0), 100.0);
     }
 }

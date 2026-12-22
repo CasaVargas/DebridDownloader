@@ -92,6 +92,7 @@ pub struct Torrent {
     #[serde(default)]
     pub hash: String,
     pub bytes: i64,
+    /// Percent, 0 to 100.
     pub progress: f64,
     pub status: String,
     pub added: String,
@@ -119,6 +120,7 @@ pub struct TorrentInfo {
     pub filename: String,
     pub hash: String,
     pub bytes: i64,
+    /// Percent, 0 to 100.
     pub progress: f64,
     pub status: String,
     pub added: String,

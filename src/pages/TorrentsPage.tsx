@@ -14,8 +14,12 @@ import { confirmAction } from "../lib/confirm";
 import type { Torrent, TorrentInfo, AppSettings } from "../types";
 import { Button, cn, ContextMenu, IconButton, Inspector, Menu, Spinner, StatusDot, Toolbar, type MenuItem } from "../components/ui";
 import {
+  dateValue,
   formatBytes,
   formatRelativeTime,
+  formatTorrentSize,
+  isTorrentActive,
+  torrentProgressLabel,
   torrentStatusDot,
   torrentStatusLabel,
 } from "../utils";
@@ -58,6 +62,9 @@ const isInlineVideo = (path: string) => INLINE_VIDEO_EXTS.includes(getFileExt(pa
 const isExternalVideo = (path: string) => EXTERNAL_VIDEO_EXTS.includes(getFileExt(path));
 const isArchive = (path: string) => [".zip", ".rar"].includes(getFileExt(path));
 const baseName = (path: string) => path.split("/").pop() || path;
+
+/** How often the list refreshes itself while the provider is still working on a torrent. */
+const POLL_MS = 10_000;
 
 export default function TorrentsPage() {
   const [torrents, setTorrents] = useState<Torrent[]>([]);
@@ -102,11 +109,15 @@ export default function TorrentsPage() {
     }
   };
 
+  // Bumped by every load and delete, so a slower background refresh can't bring back an old list.
+  const listVersion = useRef(0);
+
   const fetchTorrents = useCallback(async () => {
+    const version = ++listVersion.current;
     try {
       setLoading(true);
       const data = await torrentsApi.listTorrents(1, 500);
-      setTorrents(data);
+      if (version === listVersion.current) setTorrents(data);
       setError("");
     } catch (e) {
       setError(String(e));
@@ -116,6 +127,28 @@ export default function TorrentsPage() {
   }, []);
 
   useEffect(() => { fetchTorrents(); }, [fetchTorrents]);
+
+  // Refresh quietly (no spinner, scroll kept) while anything is in progress.
+  const anyActive = torrents.some((t) => isTorrentActive(t.status));
+  useEffect(() => {
+    if (!anyActive) return;
+    let timer: ReturnType<typeof setTimeout>;
+    let stopped = false;
+    const poll = async () => {
+      if (!document.hidden) {
+        const version = listVersion.current;
+        try {
+          const data = await torrentsApi.listTorrents(1, 500);
+          if (!stopped && version === listVersion.current) setTorrents(data);
+        } catch {
+          // Keep the last list; the next round tries again.
+        }
+      }
+      if (!stopped) timer = setTimeout(poll, POLL_MS);
+    };
+    timer = setTimeout(poll, POLL_MS);
+    return () => { stopped = true; clearTimeout(timer); };
+  }, [anyActive]);
   useEffect(() => { getSettings().then(setSettings).catch(() => {}); }, []);
 
   // Fetch detail when selectedId changes
@@ -136,6 +169,23 @@ export default function TorrentsPage() {
     };
     fetchInfo();
   }, [selectedId]);
+
+  // When the open torrent moves on (e.g. Downloading to Ready), reload its files and buttons in place.
+  const selectedRow = torrents.find((t) => t.id === selectedId);
+  const selectedStatus = selectedRow?.status;
+  const lastSelected = useRef<{ id: string | null; status?: string }>({ id: null });
+  useEffect(() => {
+    const last = lastSelected.current;
+    lastSelected.current = { id: selectedId, status: selectedStatus };
+    if (!selectedId || last.id !== selectedId || !last.status || !selectedStatus || last.status === selectedStatus) return;
+    let stale = false;
+    torrentsApi.getTorrentInfo(selectedId).then((data) => {
+      if (stale) return;
+      setDetailInfo(data);
+      setSelectedFiles(new Set(data.files.filter((f) => f.selected).map((f) => f.id)));
+    }).catch(() => {});
+    return () => { stale = true; };
+  }, [selectedId, selectedStatus]);
 
   // Window event listeners
   useEffect(() => {
@@ -185,6 +235,7 @@ export default function TorrentsPage() {
   const handleDelete = async (id: string) => {
     try {
       await torrentsApi.deleteTorrent(id);
+      listVersion.current++;
       setTorrents((prev) => prev.filter((t) => t.id !== id));
       if (selectedId === id) setSelectedId(null);
     } catch (e) { setError(String(e)); }
@@ -201,6 +252,7 @@ export default function TorrentsPage() {
       for (const t of torrents) {
         await torrentsApi.deleteTorrent(t.id).catch(() => {});
       }
+      listVersion.current++;
       setTorrents([]);
       setSelectedId(null);
     } catch (e) { setError(String(e)); }
@@ -310,7 +362,7 @@ export default function TorrentsPage() {
         let cmp = 0;
         if (sortKey === "filename") cmp = a.filename.localeCompare(b.filename);
         else if (sortKey === "bytes") cmp = a.bytes - b.bytes;
-        else if (sortKey === "added") cmp = new Date(a.added).getTime() - new Date(b.added).getTime();
+        else if (sortKey === "added") cmp = dateValue(a.added) - dateValue(b.added);
         return sortDirection === "asc" ? cmp : -cmp;
       });
     }
@@ -333,6 +385,11 @@ export default function TorrentsPage() {
     { label: "Copy Magnet", onSelect: () => copyText("magnet:?xt=urn:btih:" + t.hash) },
   ];
 
+  const inspectorVisible = !!selectedId && inspectorOpen;
+  // Room for "Downloading 42% · 12.3 MB/s" while something downloads; beside the open inspector
+  // the word is dropped so the name keeps its space.
+  const statusWidth = !torrents.some((t) => t.status === "downloading") ? 28 : inspectorVisible ? 34 : 52;
+
   const columns: Column<Torrent>[] = [
     {
       key: "filename",
@@ -346,7 +403,7 @@ export default function TorrentsPage() {
       header: "Size",
       width: 20,
       sortable: true,
-      render: (t) => <span className="text-base text-fg-secondary tabular">{formatBytes(t.bytes)}</span>,
+      render: (t) => <span className="text-base text-fg-secondary tabular">{formatTorrentSize(t.bytes)}</span>,
     },
     {
       key: "added",
@@ -358,8 +415,8 @@ export default function TorrentsPage() {
     {
       key: "status",
       header: "Status",
-      width: 28,
-      render: (t) => <StatusDot status={torrentStatusDot(t.status)}>{torrentStatusLabel(t.status)}</StatusDot>,
+      width: statusWidth,
+      render: (t) => <StatusDot status={torrentStatusDot(t.status)}><span className="truncate tabular">{torrentProgressLabel(t, inspectorVisible)}</span></StatusDot>,
     },
     {
       key: "actions",
@@ -391,7 +448,6 @@ export default function TorrentsPage() {
     },
   ];
 
-  const inspectorVisible = !!selectedId && inspectorOpen;
   const zipFiles = canDownload && archiveContents ? detailInfo.files.filter((f) => f.selected && isArchive(f.path)) : [];
   // Real-Debrid serves a torrent with many files as one RAR it packs itself: one link, many files.
   const packed = canDownload && archiveContents && detailInfo.links.length === 1 && detailInfo.files.filter((f) => f.selected).length > 1;
@@ -456,7 +512,7 @@ export default function TorrentsPage() {
           open={inspectorVisible}
           onClose={closeInspector}
           title={detailInfo?.filename ?? torrents.find((t) => t.id === selectedId)?.filename ?? "Torrent"}
-          subtitle={detailInfo ? `${formatBytes(detailInfo.bytes)} · ${torrentStatusLabel(detailInfo.status)}` : undefined}
+          subtitle={detailInfo ? `${formatTorrentSize(detailInfo.bytes)} · ${torrentStatusLabel(detailInfo.status)}` : undefined}
           footer={
             detailInfo ? (
               <>
@@ -506,11 +562,11 @@ export default function TorrentsPage() {
 
               <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-sm">
                 <dt className="text-fg-muted">Status</dt>
-                <dd><StatusDot status={torrentStatusDot(detailInfo.status)}><span className="text-sm">{torrentStatusLabel(detailInfo.status)}</span></StatusDot></dd>
+                <dd><StatusDot status={torrentStatusDot(detailInfo.status)}><span className="text-sm">{torrentProgressLabel(selectedRow ?? detailInfo)}</span></StatusDot></dd>
                 <dt className="text-fg-muted">Size</dt>
-                <dd className="text-fg tabular">{formatBytes(detailInfo.bytes)}</dd>
+                <dd className="text-fg tabular">{formatTorrentSize(detailInfo.bytes)}</dd>
                 <dt className="text-fg-muted">Added</dt>
-                <dd className="text-fg tabular">{new Date(detailInfo.added).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</dd>
+                <dd className="text-fg tabular">{dateValue(detailInfo.added) ? new Date(detailInfo.added).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—"}</dd>
                 <dt className="text-fg-muted">Links</dt>
                 <dd className="text-fg tabular">{detailInfo.links.length}</dd>
                 <dt className="text-fg-muted">Hash</dt>
