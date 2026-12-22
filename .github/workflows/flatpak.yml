@@ -12,13 +12,33 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
+    # Nothing here goes into the Flatpak. GitHub never applies path filters to a tag, so a release always builds.
+    paths-ignore:
+      - 'docs/**'
+      - 'specs/**'
+      - 'docker/**'
+      - '*.md'
+      - 'Dockerfile'
+      - '.dockerignore'
   pull_request:
+    paths-ignore:
+      - 'docs/**'
+      - 'specs/**'
+      - 'docker/**'
+      - '*.md'
+      - 'Dockerfile'
+      - '.dockerignore'
   workflow_dispatch:
     inputs:
       publish_dry_run:
         description: "Also run the publish job with a throwaway key; the result is a workflow artifact, nothing is released"
         type: boolean
         default: false
+
+# A new push to a PR cancels the run it replaces. A push to main and a tag each finish: a tag publishes.
+concurrency:
+  group: flatpak-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 env:
   APP_ID: app.casavargas.DebridDownloader
