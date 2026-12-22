@@ -417,7 +417,13 @@ impl DebridProvider for TorBoxClient {
 
 #[cfg(test)]
 mod tests {
-    use super::torbox_plan_label;
+    use super::{percent, torbox_plan_label};
+
+    #[test]
+    fn progress_is_reported_as_percent() {
+        assert_eq!(percent(0.25), 25.0);
+        assert_eq!(percent(1.0), 100.0);
+    }
 
     #[test]
     fn torbox_plan_codes_map_to_tier_labels() {
@@ -427,16 +433,5 @@ mod tests {
         assert_eq!(torbox_plan_label(3), Some("Standard"));
         // Unknown/future codes fall back to the premium/Free label.
         assert_eq!(torbox_plan_label(99), None);
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn progress_is_reported_as_percent() {
-        assert_eq!(percent(0.25), 25.0);
-        assert_eq!(percent(1.0), 100.0);
     }
 }
