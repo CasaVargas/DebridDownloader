@@ -44,7 +44,9 @@ export interface Torrent {
   id: string;
   filename: string;
   hash: string;
+  /** 0 when the provider doesn't report it. */
   bytes: number;
+  /** Percent, 0 to 100. */
   progress: number;
   status: string;
   added: string;
@@ -65,7 +67,9 @@ export interface TorrentInfo {
   id: string;
   filename: string;
   hash: string;
+  /** 0 when the provider doesn't report it. */
   bytes: number;
+  /** Percent, 0 to 100. */
   progress: number;
   status: string;
   added: string;

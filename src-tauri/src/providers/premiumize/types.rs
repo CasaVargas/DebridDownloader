@@ -71,6 +71,9 @@ pub struct PmTransfer {
     #[serde(default, deserialize_with = "de_opt_string")]
     pub file_id: Option<String>,
     pub message: Option<String>,
+    /// Unix seconds.
+    #[serde(default, deserialize_with = "de_opt_u64")]
+    pub created_at: Option<u64>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -104,6 +107,23 @@ pub struct PmItem {
     pub stream_link: Option<String>,
     #[serde(default)]
     pub mime_type: Option<String>,
+}
+
+/// `/item/listall`: every file in the cloud with its path from the root.
+#[derive(Debug, Clone, Deserialize)]
+pub struct PmFileList {
+    #[serde(default)]
+    pub files: Vec<PmListedFile>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct PmListedFile {
+    #[serde(deserialize_with = "de_string")]
+    pub id: String,
+    #[serde(default)]
+    pub path: String,
+    #[serde(default, deserialize_with = "de_opt_u64")]
+    pub size: Option<u64>,
 }
 
 #[derive(Debug, Clone, Deserialize)]

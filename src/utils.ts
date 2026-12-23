@@ -6,6 +6,11 @@ export function formatBytes(bytes: number): string {
   return `${(bytes / Math.pow(k, i)).toFixed(1)} ${sizes[i]}`;
 }
 
+/** Size of a torrent; providers report 0 until they know it. */
+export function formatTorrentSize(bytes: number): string {
+  return bytes > 0 ? formatBytes(bytes) : "—";
+}
+
 export function formatSpeed(bytesPerSec: number): string {
   return `${formatBytes(bytesPerSec)}/s`;
 }
@@ -71,8 +76,27 @@ export function torrentStatusLabel(status: string): string {
   }
 }
 
+/** Statuses the provider is still working on, so they change without the user doing anything. */
+export function isTorrentActive(status: string): boolean {
+  return ["queued", "magnet_conversion", "downloading", "compressing", "uploading"].includes(status);
+}
+
+/** Status text with the provider's progress, e.g. "Downloading 42% · 3.5 MB/s" (compact: "42% · 3.5 MB/s"). */
+export function torrentProgressLabel(t: { status: string; progress: number; speed?: number | null }, compact = false): string {
+  const label = torrentStatusLabel(t.status);
+  if (t.status !== "downloading") return label;
+  const percent = `${compact ? "" : `${label} `}${Math.floor(t.progress)}%`;
+  return t.speed ? `${percent} · ${formatSpeed(t.speed)}` : percent;
+}
+
+/** Milliseconds for sorting; 0 when the provider gave no usable date. */
+export function dateValue(dateString: string): number {
+  return new Date(dateString).getTime() || 0;
+}
+
 export function formatRelativeTime(dateString: string): string {
   const date = new Date(dateString);
+  if (Number.isNaN(date.getTime())) return "—";
   const now = Date.now();
   const diffMs = now - date.getTime();
   const diffSec = Math.floor(diffMs / 1000);
